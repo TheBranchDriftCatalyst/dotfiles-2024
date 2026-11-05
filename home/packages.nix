@@ -64,6 +64,7 @@
 
     # ── cloud & IaC ──────────────────────────────────────────────────────
     awscli2
+    saml2aws # SAML-federated AWS login (Okta) — config: home/saml2aws.nix
     terraform-docs
     hcl2json
     conftest

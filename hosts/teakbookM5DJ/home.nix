@@ -8,7 +8,14 @@ _:
   # mise — HOST-SCOPED on purpose. Only the work machine needs it: work repos
   # pin runtimes with .nvmrc / .python-version and must not be asked to adopt
   # nix. Personal machines stay nix-only; see the header in mise.nix.
-  imports = [ ../../home/mise.nix ];
+  #
+  # saml2aws — HOST-SCOPED for the same reason: only this machine talks to
+  # AWS via Okta SAML (DJ Daniels' work accounts); see the header in
+  # saml2aws.nix.
+  imports = [
+    ../../home/mise.nix
+    ../../home/saml2aws.nix
+  ];
 
   # values live in palette.nix (plain attrset) so rice.nix — a darwin-layer
   # module that can't see HM config — colors the bar/borders from the same file

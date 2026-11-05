@@ -194,6 +194,56 @@ catalyst-config-diff:
     diff -u "$t" "$HOME/.catalyst/config.yaml" \
       --label '1Password' --label 'local' && echo "✔ in sync"
 
+# ── saml2aws config (1Password-backed, never in git) ──────────────────────────
+# ~/.saml2aws carries a real Okta username and this repo is public, so the
+# file lives in ~/.saml2aws and 1Password only. NOT per-host like
+# catalyst-config-*: the account sections are identical on every machine DJ
+# uses them from. The LOCAL copy is authoritative — these move it deliberately.
+#
+# --account my.1password.com is explicit everywhere below because a SECOND
+# 1Password account (helloteak.1password.com, for the Okta item saml2aws
+# itself needs) is now also signed in on this machine, and `dev` is not a
+# vault that account can see — op's ambient-default account resolution is
+# NOT reliable once more than one account is signed in.
+
+# Upload the local ~/.saml2aws to 1Password (creates the document first time).
+saml2aws-config-push:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    f="$HOME/.saml2aws"
+    item="saml2aws-config"
+    acct="my.1password.com"
+    [[ -f "$f" ]] || { echo "no $f to push" >&2; exit 1; }
+    if op document get "$item" --vault dev --account "$acct" --out-file /dev/null --force >/dev/null 2>&1; then
+      op document edit "$item" "$f" --vault dev --account "$acct"
+      echo "✔ pushed $f → 1Password (dev/$item)"
+    else
+      op document create "$f" --title "$item" --vault dev --account "$acct"
+      echo "✔ created 1Password document dev/$item from $f"
+    fi
+
+# Overwrite the local ~/.saml2aws with 1Password's copy. Backs up first.
+saml2aws-config-pull:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    f="$HOME/.saml2aws"
+    item="saml2aws-config"
+    acct="my.1password.com"
+    [[ -f "$f" ]] && cp "$f" "$f.bak" && echo "backed up → $f.bak"
+    op document get "$item" --vault dev --account "$acct" --out-file "$f" --force
+    chmod 600 "$f"
+    echo "✔ pulled 1Password (dev/$item) → $f"
+
+# Show what differs between the local ~/.saml2aws and the 1Password copy.
+saml2aws-config-diff:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    t=$(mktemp); trap 'rm -f "$t"' EXIT
+    item="saml2aws-config"
+    op document get "$item" --vault dev --account my.1password.com --out-file "$t" --force >/dev/null
+    diff -u "$t" "$HOME/.saml2aws" \
+      --label '1Password' --label 'local' && echo "✔ in sync"
+
 # Delete rendered op:// secret caches. direnv re-renders on the next `cd`, at
 # the cost of one biometric prompt. No arg = this repo; `all` = everywhere
 # under $HOME, which is the only way to reach projects you no longer enter.
