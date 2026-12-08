@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Provision this machine's SSH key to GitHub — layer-0 key bootstrap.
 #
+#   scripts/add-ssh-to-github.sh          # uses gh's login (adds the scope)
 #   GH_TOKEN=ghp_xxx scripts/add-ssh-to-github.sh
-#   scripts/add-ssh-to-github.sh          # prompts for the PAT (hidden)
 #
-# PAT needs the `admin:public_key` scope (classic) or read/write on
-# "Git SSH keys" (fine-grained). The token is read from the environment or a
-# hidden prompt — NEVER passed as an argument, so it can't leak via `ps` or
-# shell history.
+# The token needs the `admin:public_key` scope (classic) or read/write on
+# "Git SSH keys" (fine-grained). With no GH_TOKEN/GITHUB_TOKEN set, gh's own
+# login is used: `gh auth login`/`gh auth refresh` add the scope in the
+# browser, then `gh auth token` supplies it. Without gh, it falls back to a
+# hidden PAT prompt. The token is NEVER passed as an argument, so it can't
+# leak via `ps` or shell history.
 #
 # Idempotent: existing key is reused, an already-uploaded key is detected,
 # known_hosts pinning is append-only.
@@ -44,6 +46,17 @@ fi
 
 # ── 3. token ─────────────────────────────────────────────────────────────────
 TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+if [ -z "$TOKEN" ] && command -v gh >/dev/null 2>&1; then
+  if ! gh auth status -h github.com >/dev/null 2>&1; then
+    info "logging in to gh with admin:public_key (opens the browser)…"
+    gh auth login -h github.com -s admin:public_key
+  elif ! gh auth status -h github.com 2>&1 | grep -q "admin:public_key"; then
+    info "adding admin:public_key to gh's token (opens the browser)…"
+    gh auth refresh -h github.com -s admin:public_key
+  fi
+  TOKEN="$(gh auth token -h github.com)"
+  ok "using gh's token"
+fi
 if [ -z "$TOKEN" ]; then
   printf 'GitHub PAT (admin:public_key scope, input hidden): '
   read -rs TOKEN
