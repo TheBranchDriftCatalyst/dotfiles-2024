@@ -137,20 +137,20 @@ also only binds biometric trust to ONE signed-in account at a time, so a
 second account on the same machine can fail the same way.
 
 `use_onepassword` (zsh.nix) tries three auth tiers, in order, to route around
-this — it only ever *reuses* credentials, never creates them, so it stays
+this — it only ever _reuses_ credentials, never creates them, so it stays
 non-blocking in automation shells no matter which tier is live:
 
 1. **`OP_SERVICE_ACCOUNT_TOKEN`** — `op` auto-detects and prefers this over
    any signed-in desktop account, so it never touches app integration at all.
    **Business/Teams-tier only** — if the `dev` vault that `catalyst-cli` (and
-   other repos) read from lives under an *Individual* account, this tier is
+   other repos) read from lives under an _Individual_ account, this tier is
    simply unavailable there regardless of code; don't chase it as "the fix"
    without first confirming the vault's account has Service Accounts in its
    plan (https://developer.1password.com/docs/service-accounts/).
 2. **An existing `op signin` CLI session** — works on **any** plan tier.
    Sign in once, interactively, in your own terminal:
    `eval "$(op signin)"` (after `op account add --address <acct>.1password.com
-   --email <email>` if that account isn't already added for manual signin —
+--email <email>` if that account isn't already added for manual signin —
    see "Headless flow" above). This exports `OP_SESSION_<shorthand>`, which
    `use_onepassword` detects and reuses from then on; it is a session, not a
    token — 1Password's own docs put the default inactivity timeout at ~30min,
@@ -158,7 +158,7 @@ non-blocking in automation shells no matter which tier is live:
    habit), from your own interactive terminal, not from automation.
    **Open question, verify before relying on it for the account that
    currently has app integration turned on**: 1Password's docs say turning on
-   app integration requires turning it *off* again before `op account add`
+   app integration requires turning it _off_ again before `op account add`
    will let you add an account for manual signin, and the docs are not fully
    explicit about whether app integration and a manually-signed-in account
    can then coexist afterward (used by different accounts, or even the same
@@ -185,8 +185,8 @@ sha256 of the template's bytes, or of the `op://ref` string itself when
 there's no template — is stored at `.direnv/op/<key>.hash`, and a changed
 input busts it immediately, independent of mtime. `use_onepassword` layers a
 second check on top, `OP_ENV_CACHE_TTL_MINUTES` (default 8h): a hit needs
-both an unchanged watermark *and* a render younger than the TTL, which
-catches a secret rotated behind an *otherwise-unchanged* template.
+both an unchanged watermark _and_ a render younger than the TTL, which
+catches a secret rotated behind an _otherwise-unchanged_ template.
 `use_onepassword_tpl`/`use_onepassword_file` have no TTL — the rendered file
 is the only copy, so there's nothing to silently rotate behind. Artifacts
 that live outside `.direnv/op/` (a rendered `.npmrc`, a materialized

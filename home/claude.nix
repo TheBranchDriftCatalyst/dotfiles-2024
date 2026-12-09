@@ -112,6 +112,13 @@ in
     ".claude/commands".source = live "commands";
     ".claude/hooks".source = live "hooks";
 
+    # Per-skill link, NOT the whole skills/ dir: ~/.claude/skills also holds
+    # app/plugin-written skills (synced/, learned/) nix must never own. Live
+    # rather than a plugin skill because catalyst's binary (hook + poller) reads
+    # grammar.yaml from this fixed path, and editing the todo types must not
+    # need a plugin release.
+    ".claude/skills/comment-meta".source = live "skills/comment-meta";
+
     # continuous-learning-v2's observer config. An out-of-store link is safe here
     # where it was not for settings.json: this file is READ-ONLY to the plugin —
     # observe.sh and start-observer.sh only ever json.load it, nothing writes it.

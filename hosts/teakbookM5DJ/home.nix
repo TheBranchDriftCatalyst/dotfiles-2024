@@ -21,10 +21,11 @@ _:
   # module that can't see HM config — colors the bar/borders from the same file
   catalyst.palette = import ./palette.nix;
 
-  # This is the machine catalyst-cli is developed on: run the working copy,
-  # not origin/main, so a fix is usable the moment `task build` finishes.
-  # Flip to false to go back to the flake-pinned build (see home/catalyst.nix).
-  catalyst.devspace.useLocalCatalystCLI = true;
+  # This is the machine catalyst-cli is developed on: run the working copy
+  # (on dev), not a pinned build, so a fix is usable the moment `task build`
+  # finishes. "dev" or "main" go back to a flake-pinned build of that branch
+  # (see home/catalyst.nix).
+  catalyst.devspace.track = "local";
 
   # wakatime: the label this box reports to the receiver. Per-host on purpose
   # — it is the only field in home/wakatime.nix that differs by machine, and

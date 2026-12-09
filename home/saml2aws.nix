@@ -82,8 +82,14 @@ in
   programs.zsh.initContent = lib.mkAfter ''
     aws-saml-login() {
       local account="''${1:?usage: aws-saml-login <dev|qa|sandbox|prod|data|shared|logs|security>}"
+      # --idp-account, NOT --profile: that picks the [section] in
+      # ~/.saml2aws (defaults to "default", which does not exist here --
+      # fails as "URL empty in idp account"). --profile is a DIFFERENT
+      # flag that only overrides which AWS CLI profile the resulting
+      # credentials get written to; leaving it unset means each account's
+      # own aws_profile= in ~/.saml2aws wins, which is what we want.
       SAML2AWS_PASSWORD="$(op read 'op://Employee/Okta/confirmPassword' --account helloteak.1password.com)" \
-        saml2aws login --profile "$account" --skip-prompt --force
+        saml2aws login --idp-account "$account" --skip-prompt --force
     }
   '';
 }

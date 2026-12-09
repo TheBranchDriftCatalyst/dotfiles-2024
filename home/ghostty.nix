@@ -51,8 +51,10 @@ in
         "15=#ffffff"
       ];
 
-      window-padding-x = 8;
-      window-padding-y = 8;
+      # was 8/8 — the extra 2px gives the shader's new edge-glow border
+      # room to breathe without crowding the first/last row or column.
+      window-padding-x = 10;
+      window-padding-y = 10;
       window-save-state = "always";
       macos-option-as-alt = true;
 
@@ -63,7 +65,7 @@ in
       background-blur-radius = 24; # frosted, not muddy
       window-colorspace = "display-p3"; # wider gamut = hotter neons
       bold-is-bright = true; # bold text jumps to bright palette
-      minimum-contrast = 1.1; # keep glow readable on the glass
+      minimum-contrast = 1.15; # hotter contrast (was 1.1) — still readable on the glass
 
       cursor-style = "block";
       cursor-style-blink = true;
@@ -71,7 +73,7 @@ in
       cursor-text = p.deep;
       selection-background = "#7b2fbe"; # neon purple sweep
       selection-foreground = "#f8f8f2";
-      unfocused-split-opacity = 0.65;
+      unfocused-split-opacity = 0.5; # sharper focus split (was 0.65) — pairs with the shader's focus-reactive edge glow
 
       # Split pane dividers. The option is `split-divider-color` — there is
       # no thickness knob; ghostty draws the divider one border-width wide

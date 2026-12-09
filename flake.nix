@@ -40,6 +40,13 @@
       url = "git+ssh://git@github.com/TheBranchDriftCatalyst/catalyst-cli.git?ref=main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # main is catalyst-cli's released canon; dev is its integration branch.
+    # Flake inputs can't be parameterized per host, so each trackable branch
+    # is its own input and home/catalyst.nix's `track` option picks one.
+    catalyst-cli-dev = {
+      url = "git+ssh://git@github.com/TheBranchDriftCatalyst/catalyst-cli.git?ref=dev";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # trampoline .apps so nix-installed GUI apps index in Spotlight/Launchpad
     mac-app-util.url = "github:hraban/mac-app-util";

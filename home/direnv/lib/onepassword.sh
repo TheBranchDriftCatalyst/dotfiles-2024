@@ -61,12 +61,12 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 : "${_OP_OK:=}" "${_OP_BAD:=}" "${_OP_SUBJ:=}" "${_OP_NUM:=}" "${_OP_DIM:=}" "${_OP_OFF:=}"
-if [[ -n "${NO_COLOR:-}" ]]; then
+if [[ -n ${NO_COLOR:-} ]]; then
   _OP_OK='' _OP_BAD='' _OP_SUBJ='' _OP_NUM='' _OP_DIM='' _OP_OFF=''
 fi
 
 _op_say() {
-  [[ -z "${DIRENV_LOG_FORMAT-x}" ]] && return 0 # explicitly emptied = quiet
+  [[ -z ${DIRENV_LOG_FORMAT-x} ]] && return 0 # explicitly emptied = quiet
   local colour="$1" glyph="$2" subject="$3"
   shift 3
   printf '%s%s%s %sop%s %s%-13s%s %s%s%s\n' \
@@ -80,7 +80,7 @@ _op_ok() { _op_say "$_OP_OK" "◈" "$@"; }
 _op_bad() { _op_say "$_OP_BAD" "✗" "$@"; }
 # continuation line for a remedy — indented under the failure it explains
 _op_tip() {
-  [[ -z "${DIRENV_LOG_FORMAT-x}" ]] && return 0
+  [[ -z ${DIRENV_LOG_FORMAT-x} ]] && return 0
   printf '%s   ↳ %s%s\n' "$_OP_DIM" "$*" "$_OP_OFF" >&2
 }
 
@@ -130,12 +130,12 @@ _op_realpath() {
 _op_gitignored() {
   local root abs
   root="$(git rev-parse --show-toplevel 2>/dev/null)" || return 0
-  [[ -n "$root" ]] || return 0
+  [[ -n $root ]] || return 0
   root="$(_op_realpath "$root")"
   abs="$(_op_realpath "$1")"
   case "$abs" in
-    "$root"/*) ;;
-    *) return 0 ;; # outside the work tree
+  "$root"/*) ;;
+  *) return 0 ;; # outside the work tree
   esac
   git check-ignore -q -- "$abs" 2>/dev/null
 }
@@ -151,9 +151,9 @@ _op_gitignored() {
 # guard, layered ON TOP of the watermark check, not instead of it).
 _op_cache_hit() {
   local dir="$1" key="$2" wm="$3" artifact="$4" ttl="${5:-0}" stored
-  [[ -f "$artifact" ]] || return 1
+  [[ -f $artifact ]] || return 1
   stored="$(cat "$dir/$key.hash" 2>/dev/null)"
-  [[ -n "$stored" && "$stored" == "$wm" ]] || return 1
+  [[ -n $stored && $stored == "$wm" ]] || return 1
   ((ttl > 0)) && _op_stale "$artifact" "$ttl" && return 1
   return 0
 }
@@ -167,8 +167,8 @@ _op_cache_commit() {
   local dir="$1" key="$2" wm="$3" artifact="$4"
   printf '%s\n' "$wm" >"$dir/$key.hash"
   case "$artifact" in
-    "$dir"/*) ;;
-    *) _op_track "$dir" "$(_op_realpath "$artifact")" ;;
+  "$dir"/*) ;;
+  *) _op_track "$dir" "$(_op_realpath "$artifact")" ;;
   esac
 }
 
@@ -188,47 +188,54 @@ _op_err_brief() {
   local raw brief
   raw="$(tr -s '[:space:]' ' ' <"$1" 2>/dev/null)"
   case "$raw" in
-    "[ERROR] "*)
-      raw="${raw#\[ERROR\] }"
-      raw="${raw#* }" # date
-      raw="${raw#* }" # time
-      ;;
+  "[ERROR] "*)
+    raw="${raw#\[ERROR\] }"
+    raw="${raw#* }" # date
+    raw="${raw#* }" # time
+    ;;
   esac
   raw="${raw%%If you*re still having trouble*}"
 
   case "$raw" in
-    *"connect to the 1Password desktop app"* | *"connecting to desktop app"*)
-      _OP_DOWN=1 brief="desktop app refused the CLI connection" ;;
-    *authorization* | *"timed out"* | *timeout*)
-      _OP_DOWN=1 brief="biometric approval never came back" ;;
-    *"not signed in"* | *"no account"* | *"session expired"*)
-      _OP_DOWN=1 brief="no usable op session" ;;
-    *) # template-specific: keep op's wording, but never wrap the terminal
-      brief="${raw% }"
-      [[ "${#brief}" -gt 110 ]] && brief="${brief:0:109}…" ;;
+  *"connect to the 1Password desktop app"* | *"connecting to desktop app"*)
+    _OP_DOWN=1 brief="desktop app refused the CLI connection"
+    ;;
+  *authorization* | *"timed out"* | *timeout*)
+    _OP_DOWN=1 brief="biometric approval never came back"
+    ;;
+  *"not signed in"* | *"no account"* | *"session expired"*)
+    _OP_DOWN=1 brief="no usable op session"
+    ;;
+  *) # template-specific: keep op's wording, but never wrap the terminal
+    brief="${raw% }"
+    [[ ${#brief} -gt 110 ]] && brief="${brief:0:109}…"
+    ;;
   esac
   _OP_ERR="$brief"
 }
 
-_op_is_down() { [[ -n "${_OP_DOWN:-}" ]]; }
+_op_is_down() { [[ -n ${_OP_DOWN:-} ]]; }
 
 # Session-wide failures get a remedy; a bad op:// ref already reads as one.
 _op_hint() {
-  [[ -n "${_OP_HINT:-}" ]] && return 0
+  [[ -n ${_OP_HINT:-} ]] && return 0
   _OP_HINT=1
   case "$_OP_ERR" in
-    "desktop app refused"*)
-      _op_tip "update the 1Password desktop app and restart it, then check Settings → Developer → Integrate with 1Password CLI" ;;
-    "biometric approval"*)
-      _op_tip "approve the 1Password prompt, or set OP_SERVICE_ACCOUNT_TOKEN for shells with nobody at the keyboard" ;;
-    "no usable op session"*)
-      _op_tip "run \`op signin\` in a terminal, then reload this shell" ;;
+  "desktop app refused"*)
+    _op_tip "update the 1Password desktop app and restart it, then check Settings → Developer → Integrate with 1Password CLI"
+    ;;
+  "biometric approval"*)
+    _op_tip "approve the 1Password prompt, or set OP_SERVICE_ACCOUNT_TOKEN for shells with nobody at the keyboard"
+    ;;
+  "no usable op session"*)
+    _op_tip 'run `op signin` in a terminal, then reload this shell'
+    ;;
   esac
 }
 
 _op_gave_up() {
   local tpl="$1" out="$2" reason="$3"
-  if [[ -f "$out" ]]; then
+  if [[ -f $out ]]; then
     _op_bad "$tpl" "$out kept, now stale · $reason"
   else
     _op_bad "$tpl" "$out NOT rendered · $reason"
@@ -241,7 +248,7 @@ _op_gave_up() {
 # returns 1 if there is nothing usable to fall back to.
 _op_fallback_eval() {
   local tpl="$1" rendered="$2" reason="$3" dotenv_out
-  if [[ -f "$rendered" ]] && dotenv_out="$("${direnv:-direnv}" dotenv bash "$rendered" 2>/dev/null)"; then
+  if [[ -f $rendered ]] && dotenv_out="$("${direnv:-direnv}" dotenv bash "$rendered" 2>/dev/null)"; then
     _op_bad "$tpl" "using STALE cache ($(_op_count "$rendered") secret(s)) · $reason"
     eval "$dotenv_out"
     return 0
@@ -256,7 +263,7 @@ _op_fallback_eval() {
 # would hang an automation shell. op finds its own credentials; this string
 # exists so the log line can name the tier. See home/direnv.nix.
 _op_auth_mode() {
-  if [[ -n "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]]; then
+  if [[ -n ${OP_SERVICE_ACCOUNT_TOKEN:-} ]]; then
     echo "service account"
     return 0
   fi
@@ -304,7 +311,7 @@ _op_render() {
 # buys a usable prompt-free shell.
 use_onepassword() {
   local tpl="${1:-.env.tpl}" dir key rendered wm ttl auth dotenv_out staged
-  if [[ ! -f "$tpl" ]]; then
+  if [[ ! -f $tpl ]]; then
     _op_bad "$tpl" "no such template in $PWD · skipped"
     return 0
   fi
@@ -327,7 +334,7 @@ use_onepassword() {
   wm="$(_op_fingerprint "$tpl")"
 
   ttl="${OP_ENV_CACHE_TTL_MINUTES:-480}"
-  if [[ ! "$ttl" =~ ^[0-9]+$ ]]; then
+  if [[ ! $ttl =~ ^[0-9]+$ ]]; then
     _op_bad "$tpl" "OP_ENV_CACHE_TTL_MINUTES='$ttl' is not a whole number · treating as 0 (no cache)"
     ttl=0
   fi
@@ -337,8 +344,8 @@ use_onepassword() {
   # Parsed (not just watermark-checked) before being declared a hit: a cache
   # that matches by content but fails to parse must fall through, not export
   # nothing while claiming success.
-  if ((ttl > 0)) && _op_cache_hit "$dir" "$key" "$wm" "$rendered" "$ttl" \
-    && dotenv_out="$("${direnv:-direnv}" dotenv bash "$rendered" 2>/dev/null)"; then
+  if ((ttl > 0)) && _op_cache_hit "$dir" "$key" "$wm" "$rendered" "$ttl" &&
+    dotenv_out="$("${direnv:-direnv}" dotenv bash "$rendered" 2>/dev/null)"; then
     _op_ok "$tpl" "$_OP_NUM$(_op_count "$rendered")$_OP_DIM secret(s) · cached"
     eval "$dotenv_out"
     return 0
@@ -480,17 +487,17 @@ use_onepassword_file() {
 # it, or run op_cleanup, to force a re-render).
 use_onepassword_tpl() {
   local tpl="${1:-}" out="${2:-}" mode="${3:-600}" dir key wm auth
-  if [[ -z "$tpl" ]]; then
+  if [[ -z $tpl ]]; then
     _op_bad "use_onepassword_tpl" "usage: use_onepassword_tpl <template> [output] [mode]"
     return 0
   fi
-  if [[ ! -f "$tpl" ]]; then
+  if [[ ! -f $tpl ]]; then
     _op_bad "$tpl" "no such template in $PWD · skipped"
     return 0
   fi
-  if [[ -z "$out" ]]; then
+  if [[ -z $out ]]; then
     out="${tpl%.tpl}"
-    if [[ "$out" == "$tpl" ]]; then
+    if [[ $out == "$tpl" ]]; then
       _op_bad "$tpl" "no .tpl suffix · pass an explicit output path"
       return 0
     fi

@@ -19,9 +19,20 @@
 let
   cfg = config.catalyst.devspace;
   devspace = "${config.home.homeDirectory}/${cfg.root}";
-  catalyst-cli = inputs.catalyst-cli.packages.${system}.default;
+  # One package per trackable branch (flake inputs catalyst-cli and
+  # catalyst-cli-dev). "local" installs the working copy's binary instead and
+  # borrows dev's package only for completions + the fzf-tab widget, since
+  # dev is the branch a working copy builds on.
+  catalyst-cli =
+    {
+      main = inputs.catalyst-cli.packages.${system}.default;
+      dev = inputs.catalyst-cli-dev.packages.${system}.default;
+      local = inputs.catalyst-cli-dev.packages.${system}.default;
+    }
+    .${cfg.track};
+  isLocal = cfg.track == "local";
   repo = "${config.home.homeDirectory}/${dotfilesRepo}";
-  # The working copy whose ./bin/catalyst useLocalCatalystCLI points at.
+  # The working copy whose ./bin/catalyst track = "local" points at.
   localCheckout = "${devspace}/${cfg.localCatalystPath}";
   # 1Password Document holding config.yaml — a document, not an op:// field
   # reference, for the same reason as kube.nix: a document's payload is not a
@@ -49,23 +60,35 @@ in
       description = "org dir holding the personal-org repos (null = devspace root)";
     };
 
-    useLocalCatalystCLI = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
+    track = lib.mkOption {
+      type = lib.types.enum [
+        "main"
+        "dev"
+        "local"
+      ];
+      default = "main";
       description = ''
-        Install the catalyst binary from your LOCAL checkout instead of the
-        flake input (which tracks origin/main).
+        Which catalyst-cli this host runs.
 
-        This is a swap, never an overlay: with it on, the flake's package is
-        not installed at all, so only one catalyst binary exists and nothing
+          main  — the released canon (flake input catalyst-cli, ref=main).
+                  What every machine should run unless it develops catalyst.
+          dev   — the integration branch (flake input catalyst-cli-dev,
+                  ref=dev). Pinned in flake.lock like main;
+                  `nix flake update catalyst-cli-dev` moves it.
+          local — the working copy at <localCatalystPath>, on whatever branch
+                  it has checked out (normally dev).
+
+        local is a swap, never an overlay: the flake's package is not
+        installed at all, so only one catalyst binary exists and nothing
         shadows anything. ~/bin/{catalyst,cy} become out-of-store symlinks to
         <localCatalystPath>/bin/catalyst — the same live-symlink lane this
         module already uses for config.yaml — so `task build` in that checkout
         takes effect immediately, with no darwin-rebuild in the loop.
 
-        Completions and the fzf-tab widget keep coming from the flake input's
-        store path either way: they shell out to whichever `catalyst` is on
-        PATH, so they follow the swap for free and never go stale.
+        Completions and the fzf-tab widget always come from a flake package's
+        store path (dev's, under local): they shell out to whichever
+        `catalyst` is on PATH, so they follow the swap for free and never go
+        stale.
 
         The cost is that your shell runs uncommitted code, and that a checkout
         you have never built leaves the symlink dangling. Activation warns
@@ -76,7 +99,7 @@ in
     localCatalystPath = lib.mkOption {
       type = lib.types.str;
       default = ".catalyst-cli";
-      description = "checkout used by useLocalCatalystCLI, relative to the devspace root";
+      description = "checkout used by track = \"local\", relative to the devspace root";
     };
   };
 
@@ -86,25 +109,25 @@ in
     # Exactly one catalyst binary, always. Local mode does not layer a symlink
     # over the packaged build — it replaces it, so there is no shadow, no PATH
     # ordering to get right, and no "which one am I running?".
-    home.packages = lib.optional (!cfg.useLocalCatalystCLI) catalyst-cli;
+    home.packages = lib.optional (!isLocal) catalyst-cli;
 
     # Out-of-store symlinks: they resolve at USE time, so the binary tracks
     # `task build` in the checkout. A store path would freeze whatever existed
     # at switch time — the stale-binary trap this option exists to avoid.
-    home.file."bin/catalyst" = lib.mkIf cfg.useLocalCatalystCLI {
+    home.file."bin/catalyst" = lib.mkIf isLocal {
       source = config.lib.file.mkOutOfStoreSymlink "${localCheckout}/bin/catalyst";
     };
-    home.file."bin/cy" = lib.mkIf cfg.useLocalCatalystCLI {
+    home.file."bin/cy" = lib.mkIf isLocal {
       source = config.lib.file.mkOutOfStoreSymlink "${localCheckout}/bin/catalyst";
     };
 
     # A never-built checkout leaves those links dangling, and a dangling
     # catalyst is a confusing failure ("command not found" for a tool you can
     # see in ~/bin). Say so at switch time, where it is still cheap to fix.
-    home.activation.catalystLocalCheck = lib.mkIf cfg.useLocalCatalystCLI (
+    home.activation.catalystLocalCheck = lib.mkIf isLocal (
       lib.hm.dag.entryAfter [ "writeBoundary" ] ''
         if [ ! -x "${localCheckout}/bin/catalyst" ]; then
-          echo "catalyst: ✖ useLocalCatalystCLI is on but ${localCheckout}/bin/catalyst is missing"
+          echo "catalyst: ✖ track is \"local\" but ${localCheckout}/bin/catalyst is missing"
           echo "catalyst:   run 'task build' in ${localCheckout} — ~/bin/catalyst dangles until you do"
         fi
       ''

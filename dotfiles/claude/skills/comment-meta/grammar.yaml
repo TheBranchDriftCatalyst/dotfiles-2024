@@ -1,0 +1,59 @@
+# comment-meta grammar — THE single definition of the todo directive that
+# Claude writes in Jira comments and GitHub PR comments / review replies.
+#
+# Read by:
+#   - SKILL.md (injected verbatim at skill load, so Claude sees exactly this file)
+#   - `catalyst hook pretooluse` — validates every todo line before the comment
+#     is posted (the directive itself is posted and read as written)
+#   - catalyst's extraction (poller + `catalyst pr todos`) — the same loader, so
+#     the writer and the reader can never disagree about the vocabulary
+#
+# Edit `types` freely: a change is live on the next hook call / skill load (this
+# folder is an out-of-store link, no rebuild). `owners` and `statuses` are
+# fixed by catalyst's semantics (dev-todos.md buckets, Tasks checkbox mapping);
+# only their descriptions are editable — an unknown value fails the load.
+#
+# Authoring form, the same on GitHub and Jira: the text, then a hidden marker at
+# the end of the line (`directive` below names it). @todo(...) is rejected: it
+# is an @-mention on GitHub. On Jira, catalyst moves the tag's fields into a
+# hidden comment property and the comment's text becomes the todo's text, so
+# post Jira comments with `catalyst ticket comment`, one todo per comment.
+# Comments carry only this tag: never URLs or other provenance — catalyst
+# derives where a todo was raised from comment metadata and keeps it locally.
+#   Flip the prod flag after deploy <!-- todo(type=release-checklist owner=human) -->
+#   Confirm SLA with vendor <!-- todo(type=other label="Vendor contract" owner=human) -->
+#   Rotated in a1b2c3 <!-- todo(id=rotate-keys status=done) -->
+#   Waiting on the ops window <!-- todo(id=rotate-keys) -->      (a note: changes nothing)
+version: 1
+
+directive: todo
+
+# id: kebab-case slug. Optional on a NEW todo (generated from its text); required
+# to update an existing one — reuse it verbatim. An update (id= without type=)
+# leaves an omitted owner/status unchanged.
+id_pattern: '^[a-z0-9][a-z0-9-]{0,47}$'
+
+defaults:
+  owner: human
+  status: open
+
+owners:
+  human: "A person must act: a decision, an infra change, an approval"
+  assistant: "Claude intends to do it, this session or a near-future one"
+
+statuses:
+  open: "Still outstanding"
+  done: "Finished — say where (commit, PR, link) in the text"
+  declined: "Deliberately not doing it — give the reasoning in the text"
+
+# The todo's category. A NEW todo must pick one. `other` is the escape hatch and
+# requires label="<short free text>", so it stays visible in reports instead of
+# silently becoming a junk drawer — promote a recurring label to a real type here.
+types:
+  release-checklist: "Must happen as part of shipping/release (flag flip, migration, deploy step)"
+  doc-update: "Docs, READMEs, runbooks or Confluence pages need changing"
+  infra-change: "Infra/config work outside the code change (monitor, alert, secret, IAM, env var)"
+  decision: "Needs a product/technical call before work can proceed"
+  test-gap: "Missing or deferred test coverage"
+  follow-up: "Real work deliberately split out of this change (a follow-up ticket/PR)"
+  other: "Anything else — requires label=\"...\""

@@ -55,7 +55,8 @@ in
   #
   # `.text`, not `.source`: the installed copy gets the palette-derived
   # colour codes prepended ahead of the repo file's own content.
-  xdg.configFile."direnv/lib/onepassword.sh".text = livery + builtins.readFile ./direnv/lib/onepassword.sh;
+  xdg.configFile."direnv/lib/onepassword.sh".text =
+    livery + builtins.readFile ./direnv/lib/onepassword.sh;
 
   # op_cleanup/op_rotate + the _direnv_hook noise filter: a real file
   # (./direnv/zsh-hooks.zsh), not a nix string — shellcheck has no zsh

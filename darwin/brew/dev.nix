@@ -11,6 +11,7 @@
     "postman"
     "dash"
     "wakatime"
+    "postico"
     "p-arr" # own app (pr-widget): floating GitHub PR dashboard — via taps below
   ];
 

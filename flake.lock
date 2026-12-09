@@ -21,6 +21,27 @@
         "url": "ssh://git@github.com/TheBranchDriftCatalyst/catalyst-cli.git"
       }
     },
+    "catalyst-cli-dev": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795219888,
+        "narHash": "sha256-k6VKB2vhNlNnSM24K8tMYW9PM8OBH05VfD9cZiFEAJw=",
+        "ref": "dev",
+        "rev": "961a26ef253633ff05d56f84a4d64f900898680f",
+        "revCount": 105,
+        "type": "git",
+        "url": "ssh://git@github.com/TheBranchDriftCatalyst/catalyst-cli.git"
+      },
+      "original": {
+        "ref": "dev",
+        "type": "git",
+        "url": "ssh://git@github.com/TheBranchDriftCatalyst/catalyst-cli.git"
+      }
+    },
     "cl-nix-lite": {
       "inputs": {
         "flake-parts": "flake-parts_2",
@@ -451,6 +472,7 @@
     "root": {
       "inputs": {
         "catalyst-cli": "catalyst-cli",
+        "catalyst-cli-dev": "catalyst-cli-dev",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "mac-app-util": "mac-app-util",

@@ -39,7 +39,8 @@
     "ticket-workflows-v2@catalyst": true,
     "ticket-workflows@catalyst": true,
     "lua-lsp@claude-plugins-official": true,
-    "ecc@ecc": true
+    "ecc@ecc": true,
+    "cc-plugin-you-should-know@builtin": true
   },
   "extraKnownMarketplaces": {
     "catalyst": {
@@ -116,5 +117,10 @@
     "includeCoAuthoredBy": false,
     "includeSessionTrailer": false
   },
-  "effortLevel": "high"
+  "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  }
 }

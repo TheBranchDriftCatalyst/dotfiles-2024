@@ -1,0 +1,24 @@
+{
+  "claudeCode.hideOnboarding": true,
+  "explorer.confirmDelete": false,
+  "terminal.integrated.gpuAcceleration": "off",
+  "terminal.integrated.mouseWheelScrollSensitivity": 3,
+  "window.density.layout": "compact",
+  "workbench.colorTheme": "Retro Synth Cyan",
+  "workbench.iconTheme": "vscode-icons",
+  "workbench.productIconTheme": "fluent-icons",
+  "yaml.disableSchemaDetection": [
+    "**/docker-compose.yml",
+    "**/docker-compose.yaml",
+    "**/docker-compose.*.yml",
+    "**/docker-compose.*.yaml",
+    "**/compose.yml",
+    "**/compose.yaml",
+    "**/compose.*.yml",
+    "**/compose.*.yaml"
+  ],
+  "python.analysis.typeCheckingMode": "strict",
+  "workbench.editorAssociations": {
+    "*.md": "vscode.markdown.editor"
+  }
+}
