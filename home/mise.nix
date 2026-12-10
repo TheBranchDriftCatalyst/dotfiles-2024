@@ -27,6 +27,13 @@ _:
         "python"
         "go"
       ];
+      # A global python so the python3 shim never falls through to Apple's
+      # /usr/bin/python3 stub. Inside a nix devshell (mkShell exports
+      # DEVELOPER_DIR/SDKROOT at nix's apple-sdk) that stub execs nix's
+      # xcbuild xcrun, which resolves python3 via PATH back to the shim ->
+      # stub -> xcrun ... forever. Editor hooks call python3 on every
+      # tool call; one session hit ~2.5k processes and the per-user limit.
+      tools.python = "3.13";
     };
   };
 }
